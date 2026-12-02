@@ -1,7 +1,92 @@
 /**
- * Lógica pura de validación, calificación y desglose de cuadernillos Saber 11.
+ * Evaluador Saber Pro · Lógica pura de validación, calificación, agrupación y desglose.
  * Sin dependencias del DOM ni del navegador.
  */
+
+const ORDEN_GRUPOS = [
+  'Competencias genéricas',
+  'Competencias específicas',
+];
+const GRUPO_OTROS = 'Otros';
+
+/**
+ * Indica si un cuadernillo es de respuesta abierta (sin clave ni preguntas de selección).
+ * @param {object} booklet
+ * @returns {boolean}
+ */
+export function esAbierto(booklet) {
+  if (!booklet || typeof booklet !== 'object') return false;
+  if (booklet.kind === 'abierta') return true;
+  if (typeof booklet.kind === 'string') return false;
+  return Array.isArray(booklet.questions) && booklet.questions.length === 0;
+}
+
+/**
+ * Agrupa y ordena los cuadernillos para el selector de la interfaz.
+ * Primero «Competencias genéricas» en su orden original, luego «Competencias específicas»
+ * ordenadas alfabéticamente por área en español, y por último «Otros» para entradas sin grupo.
+ * @param {Array<object>} booklets
+ * @returns {Array<{ group: string, booklets: Array<object> }>}
+ */
+export function agruparCuadernillos(booklets) {
+  if (!Array.isArray(booklets)) return [];
+
+  const grupos = new Map();
+  for (const nombre of ORDEN_GRUPOS) {
+    grupos.set(nombre, []);
+  }
+
+  const otros = [];
+
+  booklets.forEach((booklet, idx) => {
+    if (!booklet || typeof booklet !== 'object') return;
+    const nombreGrupo =
+      typeof booklet.group === 'string' && booklet.group.trim().length > 0
+        ? booklet.group.trim()
+        : '';
+
+    if (!nombreGrupo || nombreGrupo === GRUPO_OTROS) {
+      otros.push({ booklet, idx });
+      return;
+    }
+
+    if (!grupos.has(nombreGrupo)) {
+      grupos.set(nombreGrupo, []);
+    }
+    grupos.get(nombreGrupo).push({ booklet, idx });
+  });
+
+  if (otros.length > 0) {
+    grupos.set(GRUPO_OTROS, otros);
+  }
+
+  const salida = [];
+  for (const [group, lista] of grupos.entries()) {
+    if (lista.length === 0) continue;
+
+    if (group === 'Competencias específicas') {
+      lista.sort((a, b) => {
+        const areaA = typeof a.booklet.area === 'string' ? a.booklet.area : '';
+        const areaB = typeof b.booklet.area === 'string' ? b.booklet.area : '';
+        const cmp = areaA.localeCompare(areaB, 'es');
+        if (cmp !== 0) return cmp;
+        const anioA = Number(a.booklet.year) || 0;
+        const anioB = Number(b.booklet.year) || 0;
+        if (anioB !== anioA) return anioB - anioA;
+        return a.idx - b.idx;
+      });
+    } else {
+      lista.sort((a, b) => a.idx - b.idx);
+    }
+
+    salida.push({
+      group,
+      booklets: lista.map((item) => item.booklet),
+    });
+  }
+
+  return salida;
+}
 
 /**
  * Busca una pregunta dentro del cuadernillo por su número `n`.

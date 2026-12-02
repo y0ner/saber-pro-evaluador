@@ -1,16 +1,11 @@
 /**
- * Persistencia pura en Storage (localStorage o compatible en memoria).
+ * Evaluador Saber Pro · Persistencia pura en Storage (localStorage o compatible en memoria).
  * Nunca lanza excepciones si Storage falla o contiene JSON corrupto.
  */
 
-import { esRespuestaValida } from './calificar.js';
-
-export const PREFIJO_ESTADO = 'saber11:v2:';
-export const CLAVE_ULTIMO = 'saber11:v2:ultimo';
-export const CLAVE_TEMA = 'saber11:v2:tema';
-
-const PREFIJO_LEGADO = 'saber11_state_';
-const CLAVE_ULTIMO_LEGADO = 'saber11_last_booklet';
+export const PREFIJO_ESTADO = 'saberpro:v2:';
+export const CLAVE_ULTIMO = 'saberpro:v2:ultimo';
+export const CLAVE_TEMA = 'saberpro:v2:tema';
 
 /**
  * Crea un estado vacío normalizado.
@@ -92,16 +87,6 @@ function escribirSeguro(storage, clave, valor) {
   if (!storage || typeof storage.setItem !== 'function') return false;
   try {
     storage.setItem(clave, valor);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function borrarSeguro(storage, clave) {
-  if (!storage || typeof storage.removeItem !== 'function') return false;
-  try {
-    storage.removeItem(clave);
     return true;
   } catch {
     return false;
@@ -193,102 +178,4 @@ export function cargarTema(storage) {
 export function guardarTema(storage, tema) {
   if (tema !== 'light' && tema !== 'dark' && tema !== 'system') return false;
   return escribirSeguro(storage, CLAVE_TEMA, tema);
-}
-
-/**
- * Migra estados guardados del formato v1 (`saber11_state_<legacy_id>` y `saber11_last_booklet`)
- * al formato v2 (`saber11:v2:<id>`), filtrando respuestas inválidas y sin pisar datos v2 existentes.
- * @param {Storage} storage
- * @param {Array<object>} booklets
- * @returns {{ migrados: string[], ultimo: string|null }}
- */
-export function migrarLegado(storage, booklets) {
-  const resultado = { migrados: [], ultimo: null };
-  if (!storage || !Array.isArray(booklets)) return resultado;
-
-  for (const booklet of booklets) {
-    if (!booklet || !booklet.id || !booklet.legacy_id) continue;
-
-    const claveVieja = `${PREFIJO_LEGADO}${booklet.legacy_id}`;
-    const brutoViejo = leerSeguro(storage, claveVieja);
-    if (brutoViejo === null) continue;
-
-    const claveNueva = claveEstado(booklet.id);
-    const yaExisteV2 = leerSeguro(storage, claveNueva) !== null;
-
-    if (yaExisteV2) {
-      borrarSeguro(storage, claveVieja);
-      continue;
-    }
-
-    let viejo;
-    try {
-      viejo = JSON.parse(brutoViejo);
-    } catch {
-      borrarSeguro(storage, claveVieja);
-      continue;
-    }
-
-    if (!esObjetoPlano(viejo)) {
-      borrarSeguro(storage, claveVieja);
-      continue;
-    }
-
-    const preguntasValidas = new Set(
-      Array.isArray(booklet.questions) ? booklet.questions.map((q) => String(q.n)) : []
-    );
-
-    const respuestasMigradas = {};
-    if (esObjetoPlano(viejo.userAnswers)) {
-      for (const [n, letra] of Object.entries(viejo.userAnswers)) {
-        if (esRespuestaValida(booklet, n, letra)) {
-          respuestasMigradas[String(Number(n))] = letra;
-        }
-      }
-    }
-
-    const marcadasMigradas = {};
-    if (esObjetoPlano(viejo.flaggedQuestions)) {
-      for (const [n, activa] of Object.entries(viejo.flaggedQuestions)) {
-        const numTexto = String(Number(n));
-        if (activa === true && preguntasValidas.has(numTexto)) {
-          marcadasMigradas[numTexto] = true;
-        }
-      }
-    }
-
-    const estadoMigrado = {
-      respuestas: respuestasMigradas,
-      marcadas: marcadasMigradas,
-      segundos: normalizarSegundos(viejo.timerSeconds),
-      actualizado: normalizarActualizado(viejo.timestamp, Date.now()),
-    };
-
-    if (guardarEstado(storage, booklet.id, estadoMigrado)) {
-      borrarSeguro(storage, claveVieja);
-      resultado.migrados.push(booklet.id);
-    }
-  }
-
-  const ultimoViejo = leerSeguro(storage, CLAVE_ULTIMO_LEGADO);
-  const ultimoActual = leerSeguro(storage, CLAVE_ULTIMO);
-
-  if (ultimoViejo !== null) {
-    if (ultimoActual === null) {
-      const destino = booklets.find(
-        (b) => b && (b.legacy_id === ultimoViejo || b.id === ultimoViejo)
-      );
-      if (destino && guardarUltimo(storage, destino.id)) {
-        resultado.ultimo = destino.id;
-      }
-    }
-    borrarSeguro(storage, CLAVE_ULTIMO_LEGADO);
-  } else if (ultimoActual === null && resultado.migrados.length > 0) {
-    // Si existía un estado legado sin `saber11_last_booklet`, selecciona el cuadernillo migrado.
-    if (guardarUltimo(storage, resultado.migrados[0])) {
-      resultado.ultimo = resultado.migrados[0];
-    }
-  }
-
-  return resultado;
 }

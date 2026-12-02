@@ -1,9 +1,15 @@
 /**
- * Controlador de la interfaz web del Evaluador Saber 11.
+ * Controlador de la interfaz web del Evaluador Saber Pro.
  * Conecta el esquema v2 de cuadernillos con la lógica pura (`calificar.js` y `almacen.js`).
  */
 
-import { calificar, desglose, esRespuestaValida } from './calificar.js';
+import {
+  agruparCuadernillos,
+  calificar,
+  desglose,
+  esAbierto,
+  esRespuestaValida,
+} from './calificar.js';
 import {
   cargarEstado,
   guardarEstado,
@@ -11,16 +17,7 @@ import {
   guardarUltimo,
   cargarTema,
   guardarTema,
-  migrarLegado,
 } from './almacen.js';
-
-const ORDEN_AREAS = [
-  'Lectura Crítica',
-  'Matemáticas',
-  'Sociales y Ciudadanas',
-  'Ciencias Naturales',
-  'Inglés',
-];
 
 const TEMAS = ['system', 'light', 'dark'];
 const ETIQUETAS_TEMA = {
@@ -108,47 +105,6 @@ function extraerDominio(url) {
   }
 }
 
-function agruparYOrdenarCuadernillos(booklets) {
-  const indexados = booklets.map((b, idx) => ({ booklet: b, idx }));
-  const grupos = new Map();
-
-  for (const area of ORDEN_AREAS) {
-    grupos.set(area, []);
-  }
-
-  for (const item of indexados) {
-    const area = item.booklet.area || 'Otros';
-    if (!grupos.has(area)) grupos.set(area, []);
-    grupos.get(area).push(item);
-  }
-
-  const salida = [];
-  for (const [area, lista] of grupos.entries()) {
-    if (lista.length === 0) continue;
-    lista.sort((a, b) => {
-      const anioA = Number(a.booklet.year) || 0;
-      const anioB = Number(b.booklet.year) || 0;
-      if (anioB !== anioA) return anioB - anioA;
-      return a.idx - b.idx;
-    });
-    salida.push({
-      area,
-      booklets: lista.map((item) => item.booklet),
-    });
-  }
-
-  return salida;
-}
-
-function limpiarBaseLegada() {
-  if (typeof window.indexedDB?.deleteDatabase !== 'function') return;
-  try {
-    window.indexedDB.deleteDatabase('Saber11_DB');
-  } catch {
-    return;
-  }
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   const storage = obtenerStorageSeguro();
 
@@ -209,10 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Migración del formato v1 y limpieza de la base IndexedDB obsoleta
-  migrarLegado(storage, booklets);
-  limpiarBaseLegada();
-
   // Referencias del DOM principal
   const introLine = document.getElementById('intro-line');
   const activeBookletTitle = document.getElementById('active-booklet-title');
@@ -222,6 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const saveStatusEl = document.getElementById('save-status');
   const saveStatusText = document.getElementById('save-status-text');
 
+  const metricAnswered = document.getElementById('metric-answered');
+  const metricFlagged = document.getElementById('metric-flagged');
   const answeredCountEl = document.getElementById('answered-count');
   const totalCountEl = document.getElementById('total-count');
   const flaggedCountEl = document.getElementById('flagged-count');
@@ -233,6 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const timerToggleIcon = document.getElementById('timer-toggle-icon');
   const timerResetBtn = document.getElementById('timer-reset-btn');
 
+  const toolbarControls = document.getElementById('toolbar-controls');
+  const viewTabs = document.getElementById('view-tabs');
   const tabGrid = document.getElementById('tab-grid');
   const tabFocus = document.getElementById('tab-focus');
   const gridFilterGroup = document.getElementById('grid-filter-group');
@@ -242,6 +198,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileGradeBtn = document.getElementById('mobile-grade-btn');
   const mobileAnsCount = document.getElementById('mobile-ans-count');
   const mobileTotalCount = document.getElementById('mobile-total-count');
+
+  const openBookletNotice = document.getElementById('open-booklet-notice');
+  const openNoticeNote = document.getElementById('open-notice-note');
 
   const viewGrid = document.getElementById('view-grid');
   const omrGrid = document.getElementById('omr-grid');
@@ -284,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Estado de la aplicación
   const mapaBooklets = new Map(booklets.map((b) => [b.id, b]));
-  const gruposSelect = agruparYOrdenarCuadernillos(booklets);
+  const gruposSelect = agruparCuadernillos(booklets);
 
   let currentBooklet = null;
   let respuestas = {};
@@ -327,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bookletSelect.innerHTML = '';
     for (const grupo of gruposSelect) {
       const optgroup = document.createElement('optgroup');
-      optgroup.label = grupo.area;
+      optgroup.label = grupo.group;
       for (const b of grupo.booklets) {
         const option = document.createElement('option');
         option.value = b.id;
@@ -337,6 +296,45 @@ document.addEventListener('DOMContentLoaded', () => {
       bookletSelect.appendChild(optgroup);
     }
     bookletSelect.disabled = false;
+  }
+
+  function ocultarResultados() {
+    viewResults.hidden = true;
+    viewResults.classList.add('hidden');
+  }
+
+  function mostrarResultados() {
+    viewResults.hidden = false;
+    viewResults.classList.remove('hidden');
+  }
+
+  function aplicarModoCuadernillo(booklet) {
+    const abierto = esAbierto(booklet);
+    metricAnswered.hidden = abierto;
+    metricFlagged.hidden = abierto;
+    progressBar.hidden = abierto;
+    toolbarControls.hidden = abierto;
+    viewTabs.hidden = abierto;
+    clearBtn.hidden = abierto;
+    gradeBtn.hidden = abierto;
+    mobileBar.hidden = abierto;
+    mobileClearBtn.hidden = abierto;
+    mobileGradeBtn.hidden = abierto;
+
+    if (abierto) {
+      const nota = typeof booklet.note === 'string' ? booklet.note.trim() : '';
+      openNoticeNote.textContent = nota;
+      openNoticeNote.hidden = nota.length === 0;
+      openBookletNotice.hidden = false;
+
+      gridFilterGroup.hidden = true;
+      viewGrid.hidden = true;
+      viewFocus.hidden = true;
+    } else {
+      openNoticeNote.textContent = '';
+      openBookletNotice.hidden = true;
+      establecerVista(activeView);
+    }
   }
 
   function detenerCronometro() {
@@ -394,6 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function actualizarProgreso() {
+    const abierto = esAbierto(currentBooklet);
     const { respondidas, dudosas, total } = contarEstado();
     answeredCountEl.textContent = String(respondidas);
     totalCountEl.textContent = String(total);
@@ -404,7 +403,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const porcentaje = total > 0 ? Math.round((respondidas / total) * 100) : 0;
     progressFill.style.width = `${porcentaje}%`;
     progressBar.setAttribute('aria-valuenow', String(porcentaje));
-    introLine.classList.toggle('hidden', respondidas > 0);
+    const ocultarIntro = abierto || respondidas > 0;
+    introLine.hidden = ocultarIntro;
+    introLine.classList.toggle('hidden', ocultarIntro);
 
     const nadaParaLimpiar = respondidas === 0 && dudosas === 0;
     clearBtn.disabled = nadaParaLimpiar;
@@ -423,12 +424,13 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarProgreso();
     renderizarHoja();
     renderizarEnfoque();
-    if (!viewResults.classList.contains('hidden')) {
+    if (!viewResults.hidden && !viewResults.classList.contains('hidden')) {
       actualizarResultados();
     }
   }
 
   function alternarDudosa(n) {
+    if (!currentBooklet || esAbierto(currentBooklet)) return;
     const clave = String(n);
     if (marcadas[clave]) {
       delete marcadas[clave];
@@ -446,10 +448,12 @@ document.addEventListener('DOMContentLoaded', () => {
     gridEmptyMsg.classList.add('hidden');
     gridEmptyMsg.replaceChildren();
 
+    if (!currentBooklet || esAbierto(currentBooklet)) {
+      return;
+    }
+
     const preguntas = currentBooklet.questions;
     if (preguntas.length === 0) {
-      gridEmptyMsg.textContent = 'Este cuadernillo es de respuesta abierta y no tiene tabla de claves.';
-      gridEmptyMsg.classList.remove('hidden');
       return;
     }
 
@@ -543,14 +547,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderizarEnfoque() {
-    const preguntas = currentBooklet.questions;
-    if (preguntas.length === 0) {
-      focusQTitle.textContent = 'Sin preguntas';
+    if (!currentBooklet || esAbierto(currentBooklet) || currentBooklet.questions.length === 0) {
+      focusQTitle.textContent = '';
       focusOptions.innerHTML = '';
       focusMinimap.innerHTML = '';
       focusKbdLegend.textContent = '';
       return;
     }
+
+    const preguntas = currentBooklet.questions;
 
     if (focusIndex < 0) focusIndex = 0;
     if (focusIndex >= preguntas.length) focusIndex = preguntas.length - 1;
@@ -629,13 +634,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function establecerVista(vista) {
     activeView = vista;
+    if (esAbierto(currentBooklet)) {
+      gridFilterGroup.hidden = true;
+      viewGrid.hidden = true;
+      viewFocus.hidden = true;
+      return;
+    }
+
     const esGrid = vista === 'grid';
 
     tabGrid.setAttribute('aria-selected', esGrid ? 'true' : 'false');
     tabFocus.setAttribute('aria-selected', esGrid ? 'false' : 'true');
 
+    gridFilterGroup.hidden = !esGrid;
     gridFilterGroup.classList.toggle('hidden', !esGrid);
+    viewGrid.hidden = !esGrid;
     viewGrid.classList.toggle('hidden', !esGrid);
+    viewFocus.hidden = esGrid;
     viewFocus.classList.toggle('hidden', esGrid);
   }
 
@@ -648,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function actualizarResultados() {
-    if (!currentBooklet || currentBooklet.questions.length === 0) return;
+    if (!currentBooklet || esAbierto(currentBooklet) || currentBooklet.questions.length === 0) return;
 
     const resultado = calificar(currentBooklet, respuestas);
     lastGradingResult = resultado;
@@ -802,13 +817,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function calificarYMostrar() {
-    if (!currentBooklet || currentBooklet.questions.length === 0) return;
+    if (!currentBooklet || esAbierto(currentBooklet) || currentBooklet.questions.length === 0) return;
     if (timerRunning) {
       detenerCronometro();
       persistirEstado();
     }
     actualizarResultados();
-    viewResults.classList.remove('hidden');
+    mostrarResultados();
     viewResults.scrollIntoView({ behavior: comportamientoDesplazamiento(), block: 'start' });
     resultsTitle.focus({ preventScroll: true });
   }
@@ -832,14 +847,19 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarProgreso();
     renderizarHoja();
     renderizarEnfoque();
-    viewResults.classList.add('hidden');
+    ocultarResultados();
   }
 
   function cargarCuadernillo(id) {
     const seleccionado = mapaBooklets.get(id);
     if (!seleccionado) return;
 
-    detenerCronometro();
+    if (currentBooklet && timerRunning) {
+      detenerCronometro();
+      persistirEstado();
+    } else {
+      detenerCronometro();
+    }
     currentBooklet = seleccionado;
     const ultimoGuardadoOk = guardarUltimo(storage, seleccionado.id);
 
@@ -871,7 +891,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const dominio = extraerDominio(seleccionado.url);
     officialPdfDomain.textContent = dominio ? `(${dominio})` : '';
 
-    const sinPreguntas = seleccionado.questions.length === 0;
+    const abierto = esAbierto(seleccionado);
+    const sinPreguntas = abierto || seleccionado.questions.length === 0;
     gradeBtn.disabled = sinPreguntas;
     mobileGradeBtn.disabled = sinPreguntas;
 
@@ -884,11 +905,12 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.setAttribute('aria-pressed', btn.dataset.resFilter === 'all' ? 'true' : 'false');
     });
 
+    aplicarModoCuadernillo(seleccionado);
     renderizarEstadoCronometro();
     actualizarProgreso();
     renderizarHoja();
     renderizarEnfoque();
-    viewResults.classList.add('hidden');
+    ocultarResultados();
     actualizarIndicadorGuardado(Boolean(storage) && ultimoGuardadoOk);
   }
 
@@ -916,7 +938,7 @@ document.addEventListener('DOMContentLoaded', () => {
   mobileGradeBtn.addEventListener('click', calificarYMostrar);
 
   retryBtn.addEventListener('click', () => {
-    viewResults.classList.add('hidden');
+    ocultarResultados();
     window.scrollTo({ top: 0, behavior: comportamientoDesplazamiento() });
   });
 
@@ -953,7 +975,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (activeView !== 'focus' || viewFocus.classList.contains('hidden')) return;
+    if (!currentBooklet || esAbierto(currentBooklet)) return;
+    if (activeView !== 'focus' || viewFocus.hidden || viewFocus.classList.contains('hidden')) return;
     if (confirmClearDialog.open) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -1036,7 +1059,9 @@ document.addEventListener('DOMContentLoaded', () => {
   poblarSelector();
 
   const ultimoId = cargarUltimo(storage);
-  const primeroOrdenado = gruposSelect[0]?.booklets[0]?.id || booklets[0].id;
+  const grupoGenericas =
+    gruposSelect.find((g) => g.group === 'Competencias genéricas') || gruposSelect[0];
+  const primeroOrdenado = grupoGenericas?.booklets[0]?.id || booklets[0].id;
   const inicialId = ultimoId && mapaBooklets.has(ultimoId) ? ultimoId : primeroOrdenado;
 
   workspaceContent.classList.remove('hidden');

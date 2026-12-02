@@ -1,4 +1,4 @@
-# Sistema de diseño · Evaluador Saber 11
+# Sistema de diseño · Evaluador Saber Pro
 
 Documento vivo de tokens, tipografía, componentes y reglas visuales de la interfaz.
 
@@ -6,7 +6,7 @@ Documento vivo de tokens, tipografía, componentes y reglas visuales de la inter
 
 - **Modo de interfaz (Operate):** es una herramienta de práctica. La interfaz debe pasar a segundo plano frente a la tarea de leer el cuadernillo oficial y registrar respuestas con claridad.
 - **Mundo visual:** hoja de respuestas en papel. Fondo de papel cálido, tinta grafito, divisores finos y la **burbuja rellena** como única firma visual.
-- **Símbolo e identidad (`assets/img/favicon.svg`):** una burbuja rellena dentro de un cuadrado redondeado. En la cabecera se combina con el nombre **Evaluador Saber 11**. No se usan logotipos, colores institucionales ni elementos que sugieran vínculo oficial con el Icfes.
+- **Símbolo e identidad (`assets/img/favicon.svg`):** una burbuja rellena dentro de un cuadrado redondeado. En la cabecera se combina con el nombre **Evaluador Saber Pro**. No se usan logotipos, colores institucionales ni elementos que sugieran vínculo oficial con el Icfes.
 
 ## 2. Tokens de color (`assets/css/app.css`)
 
@@ -46,7 +46,8 @@ Contraste comprobado en texto normal >= 4.5:1 sobre sus superficies y tintes (`-
 
 ## 5. Componentes
 
-- **Selector de cuadernillo:** `<select>` nativo con `<optgroup>` por área en orden oficial de examen (`Lectura Crítica`, `Matemáticas`, `Sociales y Ciudadanas`, `Ciencias Naturales`, `Inglés`), ordenados del año más reciente al más antiguo, mostrando área y edición. En escritorio (`>= 900 px`) comparte una sola fila entre la marca y el botón de tema (`flex: 1`, `max-width: 560px`).
+- **Selector de cuadernillo:** `<select>` nativo con `<optgroup>` según el campo `group`: primero «Competencias genéricas» en el orden de `data/cuadernillos.json`, luego «Competencias específicas» ordenadas alfabéticamente por área en español (`localeCompare(..., 'es')`) y al final «Otros» para entradas sin grupo. Cada opción muestra `${area} · ${edition}` y trunca con puntos suspensivos cuando el nombre es largo. En escritorio (`>= 900 px`) comparte una sola fila entre la marca y el botón de tema (`flex: 1`, `max-width: 560px`).
+- **Cuadernillo abierto (`kind: "abierta"`):** en pruebas de escritura sin clave (como Comunicación Escrita), solo permanecen visibles la tarjeta de cabecera (título, edición, enlace oficial y estado de guardado) y el cronómetro; debajo se muestra un aviso sobrio con superficie `--surface` y texto secundario (`--ink-muted`, `--text-sm`) sin icono de alerta. Se ocultan mediante el atributo `hidden` el contador de respondidas/dudosas, la barra de progreso, las pestañas de vista, los filtros, la hoja OMR, la vista pregunta a pregunta, los botones Limpiar/Calificar (escritorio y barra inferior móvil) y la sección de resultados.
 - **Burbuja OMR (`.bubble`):** botón circular con `role="radio"`, mínimo `38 × 38 px` visuales y área táctil extendida verticalmente, con transición inmediata de contorno a relleno sólido `--accent` al seleccionarse. En la vista *Hoja de respuestas*, cada fila usa `role="radiogroup"` y muestra únicamente las letras definidas en `question.options` (de 3 a 8 opciones).
 - **Fila de pregunta (`.q-row`):** número en cifra tabular, grupo de burbujas y botón de marca dudosa con icono de marcador (contorno por defecto, relleno en `--flagged` al activarse). En móvil ocupa 1 columna; en escritorio 2 columnas (o 3 cuando las preguntas tienen hasta 4 opciones).
 - **Filtros de hoja y resultados (`.seg-group-filters`):** en móvil (`< 640 px`) se disponen en rejilla de 4 columnas iguales en una sola fila con tipografía `--text-xs` sin saltos de línea; desde `640 px` recuperan disposición `inline-flex` con `--text-sm`.

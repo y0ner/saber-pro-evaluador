@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Evaluador Saber 11 · Hoja de estilos principal
+   Evaluador Saber Pro · Hoja de estilos principal
    Paleta, tipografía y radios definidos exclusivamente en variables de tema.
    ========================================================================== */
 
@@ -270,7 +270,8 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.hidden {
+.hidden,
+[hidden] {
   display: none !important;
 }
 
@@ -390,6 +391,8 @@ a:hover {
 
 .select-input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   padding: var(--space-2) 2.5rem var(--space-2) var(--space-3);
   background-color: var(--surface-subtle);
@@ -401,6 +404,8 @@ a:hover {
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
   transition-property: border-color, background-color;
   transition-duration: var(--duration);
@@ -612,12 +617,17 @@ a:hover {
     align-items: flex-start;
     justify-content: space-between;
   }
+
+  .toolbar-metrics {
+    flex-shrink: 0;
+  }
 }
 
 .booklet-heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -626,12 +636,16 @@ a:hover {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .booklet-title {
   font-size: var(--text-lg);
   font-weight: 700;
   color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .booklet-edition {
@@ -649,8 +663,10 @@ a:hover {
 
 .official-link {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
+  max-width: 100%;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--accent);
@@ -1073,6 +1089,31 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Aviso de cuadernillo abierto (sin clave de respuestas)
+   -------------------------------------------------------------------------- */
+.open-notice {
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .open-notice {
+    padding: var(--space-5);
+  }
+}
+
+.open-notice p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
    Vista 2: Pregunta a pregunta
    -------------------------------------------------------------------------- */
 .focus-panel {
@@ -1358,6 +1399,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .results-title {
@@ -1371,6 +1413,7 @@ a:hover {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-muted);
+  overflow-wrap: break-word;
 }
 
 .results-summary {

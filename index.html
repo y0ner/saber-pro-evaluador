@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Evaluador Saber 11</title>
-  <meta name="description" content="Hoja de respuestas digital para practicar con cuadernillos oficiales del Icfes Saber 11 y verificar tus aciertos con las claves publicadas.">
+  <title>Evaluador Saber Pro</title>
+  <meta name="description" content="Hoja de respuestas digital para practicar con cuadernillos oficiales del Icfes Saber Pro y verificar tus aciertos con las claves publicadas.">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5F0">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15171B">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Evaluador Saber 11">
-  <meta property="og:description" content="Hoja de respuestas digital para practicar con cuadernillos oficiales del Icfes Saber 11 y verificar tus aciertos con las claves publicadas.">
-  <meta property="og:url" content="https://saber11-evaluador.vercel.app/">
+  <meta property="og:title" content="Evaluador Saber Pro">
+  <meta property="og:description" content="Hoja de respuestas digital para practicar con cuadernillos oficiales del Icfes Saber Pro y verificar tus aciertos con las claves publicadas.">
+  <meta property="og:url" content="https://saber-pro-evaluador.vercel.app/">
   <script>
     (function () {
       try {
-        var tema = localStorage.getItem('saber11:v2:tema');
+        var tema = localStorage.getItem('saberpro:v2:tema');
         if (tema === 'light' || tema === 'dark') {
           document.documentElement.setAttribute('data-theme', tema);
         }
@@ -35,7 +35,7 @@
           <circle cx="16" cy="16" r="9.5" stroke="var(--on-accent)" stroke-width="1.75" stroke-opacity="0.45"></circle>
           <circle cx="16" cy="16" r="6" fill="var(--on-accent)"></circle>
         </svg>
-        <h1 class="brand-name">Evaluador Saber 11</h1>
+        <h1 class="brand-name">Evaluador Saber Pro</h1>
       </div>
 
       <div class="header-select-wrap">
@@ -99,11 +99,11 @@
           </div>
 
           <div class="toolbar-metrics">
-            <span class="metric-chip tabular">
+            <span id="metric-answered" class="metric-chip tabular">
               <span><strong id="answered-count">0</strong>/<span id="total-count">0</span></span>
               <span>respondidas</span>
             </span>
-            <span class="metric-chip metric-chip-flagged tabular">
+            <span id="metric-flagged" class="metric-chip metric-chip-flagged tabular">
               Dudosas: <strong id="flagged-count">0</strong>
             </span>
             <div class="timer-box">
@@ -129,9 +129,9 @@
           <div id="progress-fill" class="progress-fill"></div>
         </div>
 
-        <div class="toolbar-controls">
+        <div id="toolbar-controls" class="toolbar-controls">
           <div class="controls-left">
-            <div class="seg-group" role="tablist" aria-label="Vista de respuestas">
+            <div id="view-tabs" class="seg-group" role="tablist" aria-label="Vista de respuestas">
               <button id="tab-grid" type="button" class="seg-btn" role="tab" aria-selected="true" aria-controls="view-grid">
                 Hoja de respuestas
               </button>
@@ -153,6 +153,11 @@
             <button id="grade-btn" type="button" class="btn btn-primary">Calificar</button>
           </div>
         </div>
+      </section>
+
+      <section id="open-booklet-notice" class="open-notice" aria-label="Indicaciones del cuadernillo abierto" hidden>
+        <p id="open-notice-note"></p>
+        <p>Redacta tu texto en papel o en un editor y controla el tiempo con el cronómetro.</p>
       </section>
 
       <section id="view-grid" class="omr-sheet" aria-label="Hoja de respuestas">
@@ -294,9 +299,9 @@
       </p>
       <div class="footer-meta">
         <ul class="footer-links">
-          <li><a href="https://github.com/y0ner/saber11-evaluador" target="_blank" rel="noopener">Código fuente</a></li>
-          <li><a href="https://github.com/y0ner/saber11-evaluador/blob/main/docs/FUENTES.md" target="_blank" rel="noopener">Fuentes</a></li>
-          <li><a href="https://github.com/y0ner/saber11-evaluador/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a></li>
+          <li><a href="https://github.com/y0ner/saber-pro-evaluador" target="_blank" rel="noopener">Código fuente</a></li>
+          <li><a href="https://github.com/y0ner/saber-pro-evaluador/blob/main/docs/FUENTES.md" target="_blank" rel="noopener">Fuentes</a></li>
+          <li><a href="https://github.com/y0ner/saber-pro-evaluador/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a></li>
         </ul>
         <p class="footer-privacy">Tus respuestas se guardan solo en este navegador.</p>
       </div>

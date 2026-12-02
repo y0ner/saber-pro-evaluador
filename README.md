@@ -1,14 +1,60 @@
-# Evaluador Saber Pro
+<div align="center">
+  <img src="assets/img/favicon.svg" alt="Evaluador Saber Pro icon" width="96" />
+  <h2>Evaluador Saber Pro</h2>
+  <h4>Web tool for practicing with official Icfes Saber Pro exam booklets on an OMR-style answer sheet and grading responses against published answer keys.</h4>
+  <p><a href="https://saber-pro-evaluador.vercel.app"><strong>Open the web app</strong></a></p>
+  <p>
+    <a href="https://github.com/y0ner/saber-pro-evaluador/releases/latest"><img src="https://img.shields.io/github/v/release/y0ner/saber-pro-evaluador?label=Release" alt="Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/y0ner/saber-pro-evaluador" alt="License: MIT" /></a>
+  </p>
+  <p>English · <a href="README.es.md">Español</a></p>
+  <p>
+    <a href="#screenshots">Screenshots</a> &bull;
+    <a href="#features">Features</a> &bull;
+    <a href="#booklets">Booklets</a> &bull;
+    <a href="#privacy">Privacy</a> &bull;
+    <a href="#running-locally">Running locally</a> &bull;
+    <a href="#contributing">Contributing</a> &bull;
+    <a href="#license">License</a>
+  </p>
+  <p>
+    <a href="https://saber-pro-evaluador.vercel.app">Website</a> ·
+    <a href="https://github.com/y0ner/saber-pro-evaluador/releases">Releases</a> ·
+    <a href="CHANGELOG.md">Changelog</a> ·
+    <a href="docs/FUENTES.md">Sources</a>
+  </p>
+  <p>Current version: <strong>1.0.0</strong> &mdash; <a href="CHANGELOG.md">release notes</a></p>
+</div>
 
-Web tool for practicing with official Icfes Saber Pro exam booklets on an OMR-style answer sheet and grading responses against published answer keys.
+---
 
-English · [Español](README.es.md)
+## Screenshots
 
-[Website](https://saber-pro-evaluador.vercel.app) · [Sources](docs/FUENTES.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+<p align="center">
+  <img src="docs/screenshots/feature-graphic.png" width="820" alt="Evaluador Saber Pro on desktop and phone" />
+</p>
 
-[![License: MIT](https://img.shields.io/github/license/y0ner/saber-pro-evaluador)](LICENSE)
+<p align="center">
+  <img src="docs/screenshots/mobile/1.png" width="200" alt="Answer sheet on a phone, light theme" />
+  <img src="docs/screenshots/mobile/2.png" width="200" alt="One question at a time with options A to H (English booklet)" />
+  <img src="docs/screenshots/mobile/3.png" width="200" alt="Results after grading: correct, incorrect, unanswered and time" />
+  <img src="docs/screenshots/mobile/4.png" width="200" alt="Breakdown by statement assessed (afirmación)" />
+  <br/>
+  <img src="docs/screenshots/mobile/5.png" width="200" alt="Question detail filtered to incorrect answers" />
+  <img src="docs/screenshots/mobile/6.png" width="200" alt="Comunicación Escrita: open booklet with the timer and no grading" />
+  <img src="docs/screenshots/mobile/7.png" width="200" alt="Answer sheet on a phone, dark theme" />
+  <img src="docs/screenshots/mobile/8.png" width="200" alt="Results in dark theme" />
+</p>
 
-![Evaluador Saber Pro OMR answer sheet in desktop light theme](docs/screenshots/desktop-light.png)
+<p align="center">
+  <img src="docs/screenshots/desktop/1.png" width="410" alt="Answer sheet on desktop, light theme" />
+  <img src="docs/screenshots/desktop/2.png" width="410" alt="Answer sheet on desktop, dark theme" />
+  <br/>
+  <img src="docs/screenshots/desktop/3.png" width="410" alt="Results and breakdown on desktop, light theme" />
+  <img src="docs/screenshots/desktop/4.png" width="410" alt="Breakdown and incorrect answers on desktop, dark theme" />
+</p>
+
+<p align="center"><em>Screenshots of the web app taken with headless Chrome at 412 px and 1366 px.</em></p>
 
 ## About
 
@@ -33,17 +79,6 @@ Sister project of [saber11-evaluador](https://github.com/y0ner/saber11-evaluador
 | Breakdown | Results per statement assessed (*afirmación*) when the booklet provides complete statements. Inglés (2024 and 2018) and three specific booklets (*Diseño de Sistemas Mecánicos*, *Gestión Financiera*, and *Producción Pecuaria*) are graded without a breakdown. |
 | Question detail | Your answer next to the official key for every question, filterable by incorrect, correct, or unanswered. |
 | Light and dark themes | Follows the system setting or a manual choice. |
-
-<p align="center">
-  <img src="docs/screenshots/mobile-sheet-light.png" width="260" alt="Mobile OMR answer sheet in light theme">
-  <img src="docs/screenshots/mobile-focus-dark.png" width="260" alt="Mobile question-by-question view in dark theme">
-  <img src="docs/screenshots/mobile-results-light.png" width="260" alt="Mobile grading results and detail table in light theme">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/desktop-dark.png" width="420" alt="Desktop OMR answer sheet in dark theme">
-  <img src="docs/screenshots/results-desktop-light.png" width="420" alt="Desktop grading summary and breakdown in light theme">
-</p>
 
 ## Booklets
 
@@ -156,7 +191,7 @@ Contributions are welcome for reporting mismatched keys, adding newly published 
 
 A lead agent (Claude Code) verified each PDF and answer key against the Icfes website, adapted the key extractor, and reviewed pull requests. The interface was reused from the sister project [saber11-evaluador](https://github.com/y0ner/saber11-evaluador) and adapted to Saber Pro by Gemini worker agents across separate task branches and git worktrees, each reviewed via pull request. README screenshots are captured directly from the live interface using headless Chrome.
 
-## Disclaimer and license
+## License
 
 This is an independent, free project with no affiliation with Icfes. "Saber Pro" and "Icfes" belong to the Instituto Colombiano para la Evaluación de la Educación (Icfes).
 

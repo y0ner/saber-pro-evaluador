@@ -1,14 +1,60 @@
-# Evaluador Saber Pro
+<div align="center">
+  <img src="assets/img/favicon.svg" alt="Icono de Evaluador Saber Pro" width="96" />
+  <h2>Evaluador Saber Pro</h2>
+  <h4>Herramienta web para practicar con cuadernillos oficiales del examen Saber Pro del Icfes en una hoja de respuestas tipo OMR y calificar con las claves publicadas.</h4>
+  <p><a href="https://saber-pro-evaluador.vercel.app"><strong>Abrir la web</strong></a></p>
+  <p>
+    <a href="https://github.com/y0ner/saber-pro-evaluador/releases/latest"><img src="https://img.shields.io/github/v/release/y0ner/saber-pro-evaluador?label=Release" alt="Versión" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/y0ner/saber-pro-evaluador" alt="Licencia: MIT" /></a>
+  </p>
+  <p><a href="README.md">English</a> · Español</p>
+  <p>
+    <a href="#capturas">Capturas</a> &bull;
+    <a href="#funciones">Funciones</a> &bull;
+    <a href="#cuadernillos">Cuadernillos</a> &bull;
+    <a href="#privacidad">Privacidad</a> &bull;
+    <a href="#ejecutar-en-local">Ejecutar en local</a> &bull;
+    <a href="#contribuir">Contribuir</a> &bull;
+    <a href="#licencia">Licencia</a>
+  </p>
+  <p>
+    <a href="https://saber-pro-evaluador.vercel.app">Sitio web</a> ·
+    <a href="https://github.com/y0ner/saber-pro-evaluador/releases">Versiones</a> ·
+    <a href="CHANGELOG.md">Historial de cambios</a> ·
+    <a href="docs/FUENTES.md">Fuentes</a>
+  </p>
+  <p>Versión actual: <strong>1.0.0</strong> &mdash; <a href="CHANGELOG.md">notas de la versión</a></p>
+</div>
 
-Herramienta web para practicar con cuadernillos oficiales del examen Saber Pro del Icfes en una hoja de respuestas tipo OMR y calificar con las claves publicadas.
+---
 
-[English](README.md) · Español
+## Capturas
 
-[Sitio web](https://saber-pro-evaluador.vercel.app) · [Fuentes](docs/FUENTES.md) · [Historial de cambios](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md)
+<p align="center">
+  <img src="docs/screenshots/feature-graphic.png" width="820" alt="Evaluador Saber Pro en escritorio y celular" />
+</p>
 
-[![Licencia: MIT](https://img.shields.io/github/license/y0ner/saber-pro-evaluador)](LICENSE)
+<p align="center">
+  <img src="docs/screenshots/mobile/1.png" width="200" alt="Hoja de respuestas en celular con tema claro" />
+  <img src="docs/screenshots/mobile/2.png" width="200" alt="Vista pregunta a pregunta con opciones de la A a la H (cuadernillo de Inglés)" />
+  <img src="docs/screenshots/mobile/3.png" width="200" alt="Resultados tras calificar: correctas, incorrectas, sin responder y tiempo" />
+  <img src="docs/screenshots/mobile/4.png" width="200" alt="Desglose por afirmación evaluada" />
+  <br/>
+  <img src="docs/screenshots/mobile/5.png" width="200" alt="Detalle por pregunta filtrado por respuestas incorrectas" />
+  <img src="docs/screenshots/mobile/6.png" width="200" alt="Comunicación Escrita: cuadernillo abierto con cronómetro y sin calificación" />
+  <img src="docs/screenshots/mobile/7.png" width="200" alt="Hoja de respuestas en celular con tema oscuro" />
+  <img src="docs/screenshots/mobile/8.png" width="200" alt="Resultados en tema oscuro" />
+</p>
 
-![Hoja de respuestas OMR de Evaluador Saber Pro en escritorio con tema claro](docs/screenshots/desktop-light.png)
+<p align="center">
+  <img src="docs/screenshots/desktop/1.png" width="410" alt="Hoja de respuestas en escritorio con tema claro" />
+  <img src="docs/screenshots/desktop/2.png" width="410" alt="Hoja de respuestas en escritorio con tema oscuro" />
+  <br/>
+  <img src="docs/screenshots/desktop/3.png" width="410" alt="Resultados y desglose en escritorio con tema claro" />
+  <img src="docs/screenshots/desktop/4.png" width="410" alt="Desglose y respuestas incorrectas en escritorio con tema oscuro" />
+</p>
+
+<p align="center"><em>Capturas de la aplicación web tomadas con Chrome headless a 412 px y 1366 px.</em></p>
 
 ## Acerca del proyecto
 
@@ -33,17 +79,6 @@ Proyecto hermano de [saber11-evaluador](https://github.com/y0ner/saber11-evaluad
 | Desglose | Aciertos por afirmación evaluada cuando el cuadernillo incluye afirmaciones completas. Inglés (2024 y 2018) y tres cuadernillos específicos (*Diseño de Sistemas Mecánicos*, *Gestión Financiera* y *Producción Pecuaria*) se califican sin desglose. |
 | Detalle por pregunta | Tu respuesta junto a la clave oficial de cada pregunta, con filtros por incorrectas, correctas o sin responder. |
 | Tema claro y oscuro | Sigue la configuración del sistema o una elección manual. |
-
-<p align="center">
-  <img src="docs/screenshots/mobile-sheet-light.png" width="260" alt="Hoja de respuestas OMR en celular con tema claro">
-  <img src="docs/screenshots/mobile-focus-dark.png" width="260" alt="Vista pregunta a pregunta en celular con tema oscuro">
-  <img src="docs/screenshots/mobile-results-light.png" width="260" alt="Resultados y detalle por pregunta en celular con tema claro">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/desktop-dark.png" width="420" alt="Hoja de respuestas OMR en escritorio con tema oscuro">
-  <img src="docs/screenshots/results-desktop-light.png" width="420" alt="Resumen de calificación y desglose en escritorio con tema claro">
-</p>
 
 ## Cuadernillos
 
@@ -156,7 +191,7 @@ Se reciben aportes para reportar errores de transcripción en una clave, incorpo
 
 Un agente jefe (Claude Code) verificó cada PDF y cada clave frente al sitio del Icfes, adaptó el extractor y revisó los cambios. La interfaz se reutilizó del proyecto hermano [saber11-evaluador](https://github.com/y0ner/saber11-evaluador) y agentes trabajadores de Gemini la adaptaron a Saber Pro junto con la documentación por tareas en ramas y worktrees separados, cada uno mediante un Pull Request revisado. Las capturas del README se obtuvieron directamente de la interfaz real con Chrome headless.
 
-## Aviso legal y licencia
+## Licencia
 
 Proyecto independiente y gratuito, sin relación con el Icfes. "Saber Pro" e "Icfes" pertenecen al Instituto Colombiano para la Evaluación de la Educación (Icfes).
 

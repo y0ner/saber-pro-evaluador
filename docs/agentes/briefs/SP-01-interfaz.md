@@ -20,7 +20,8 @@
 6. **Nombres de área largos** (hasta 58 caracteres, p. ej. "Cuidado de Enfermería en los Ámbitos Clínico y Comunitario"): el título de la tarjeta debe partir línea con naturalidad (`text-wrap: balance` si hace falta) y el `<select>` truncar con puntos suspensivos. Sin desborde horizontal a 320, 360, 412 ni 1366 px.
 7. **Texto introductorio:** el mismo de Saber 11 ("Elige un cuadernillo, abre el PDF oficial y marca tus respuestas aquí; se guardan automáticamente en este navegador.").
 8. **`package.json`:** `"name": "saber-pro-evaluador"`.
-9. **`docs/DISENO.md`:** cambia el nombre del producto y documenta la vista del cuadernillo abierto y el agrupamiento del selector. Los tokens no cambian.
+9. **Pruebas copiadas.** `tests/calificar.test.js` y `tests/almacen.test.js` vienen de Saber 11 y fallan (10 de 17) porque usan ids de cuadernillos de Saber 11 y `migrarLegado`. Reescríbelas contra `data/cuadernillos.json` de Saber Pro (p. ej. `lectura_critica_2026`, `ingles_2024` con A–H en la parte 1, `comunicacion_escrita_2018` abierto), quita las de migración y añade las de `esAbierto` y del orden del selector (función pura, p. ej. `agruparCuadernillos(booklets)`).
+10. **`docs/DISENO.md`:** cambia el nombre del producto y documenta la vista del cuadernillo abierto y el agrupamiento del selector. Los tokens no cambian.
 
 ## Archivos permitidos
 

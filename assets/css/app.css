@@ -348,6 +348,13 @@ a:hover {
   white-space: nowrap;
 }
 
+/* En pantallas de 320 px el botón de tema queda solo con su icono para no partir la cabecera. */
+@media (max-width: 359px) {
+  #theme-label {
+    display: none;
+  }
+}
+
 .header-select-wrap {
   order: 3;
   flex: 1 0 100%;
